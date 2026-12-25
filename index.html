@@ -60,6 +60,7 @@ canvas:focus-visible{outline-offset:-5px}
 #stage.live[data-mode=tower] #view{opacity:1}
 #stage[data-mode=floor] #view{pointer-events:auto}
 #stage[data-mode=floor]{background:#0f0a07}
+#stage[data-mode=floor]:has(#still.on) #plate{visibility:hidden}
 #shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0a0604a6,#0a060400 24%),linear-gradient(#0a060400 62%,#0a0604bf);transition:opacity .5s}
 #stage:is([data-mode=film],[data-mode=fly],[data-mode=land]) #shade{opacity:.3}
 #stage[data-mode=floor] #shade{background:linear-gradient(#0a0604b8,#0a060400 21%),linear-gradient(#0a060400 66%,#0a0604cc),radial-gradient(120% 105% at 50% 46%,#0a060400 58%,#0a060499)}
