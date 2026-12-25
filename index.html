@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Eco-Atrium Library</title>
+<meta name="description" content="Step inside: open any of the 8 floors from above and look around in 44 rooms.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Eco-Atrium Library">
+<meta property="og:title" content="The Eco-Atrium Library">
+<meta property="og:description" content="Step inside: open any of the 8 floors from above and look around in 44 rooms.">
+<meta property="og:url" content="https://eco-atrium-library.github.io/">
+<meta property="og:image" content="https://eco-atrium-library.github.io/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Eco-Atrium Library at golden hour, every floor lit from inside">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f0a07">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Bodoni+Moda:ital,opsz,wght@0,6..96,500..600;1,6..96,500&family=Michroma&display=swap">
+<style>
+/* The picture is the page. Everything else floats on it in dark timber, with the warm white of the lit windows. */
+:root{color-scheme:dark;--bar:#170d09e0;--line:#ffffff2e;--lit:#ffe7bd;--soft:#ffffffb8;--dusk:#223f70;--grass:#141a0a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#0f0a07;color:#fff;font:16px/1.4 Barlow,'Segoe UI',system-ui,sans-serif;overflow:hidden}
+button{font:600 15px/1.1 Barlow,'Segoe UI',system-ui,sans-serif;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+h1,h2,p,dl,dd{margin:0}
+.serif{font-family:'Bodoni Moda','Bodoni 72',Didot,'Playfair Display',Georgia,serif;font-weight:500}
+:focus-visible{outline:3px solid #a9d2ff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:relative;height:100%;overflow:hidden;overflow:clip;isolation:isolate;background:linear-gradient(var(--dusk) 0 30%,var(--grass) 75%)}
+#plate,#over{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;overflow:visible}
+#plate img,#plate video{position:absolute;display:block;max-width:none;left:0;top:0;width:100%;height:100%}
+#plate video{object-fit:cover}
+#plate.tall #gold{top:-55%;height:255%}
+#film{transition:opacity 1.3s}
+#stage:not([data-mode=film]) #film{opacity:0;pointer-events:none}
+#zones path{pointer-events:all;cursor:pointer;fill:#fff;fill-opacity:0}
+#bands{pointer-events:none;stroke-linejoin:round}
+#bands g{opacity:0;transition:opacity .2s}
+#bands g.on{opacity:1}
+#bands .h{fill:none;stroke:#fff6e3;stroke-width:15;stroke-opacity:.2}
+#bands .z{fill:#fff;fill-opacity:.17;stroke:#fff;stroke-width:3.2}
+#bands .b{fill:#fff1d2;fill-opacity:.4}
+#stage:not([data-mode=tower]) #over{display:none}
+#still{position:absolute;left:0;top:0;max-width:none;opacity:0;visibility:hidden;touch-action:none;transition:opacity .5s,visibility 0s .5s}
+#still.on{opacity:1;visibility:visible;transition:opacity .5s}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;pointer-events:none;touch-action:none;cursor:grab;transition:opacity .4s}
+canvas:active{cursor:grabbing}
+canvas:focus-visible{outline-offset:-5px}
+#stage:is([data-mode=fly],[data-mode=floor],[data-mode=land]) #view{opacity:1;transition:none}
+#stage.live[data-mode=tower] #view{opacity:1}
+#stage[data-mode=floor] #view{pointer-events:auto}
+#stage[data-mode=floor]{background:#0f0a07}
+#shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0a0604a6,#0a060400 24%),linear-gradient(#0a060400 62%,#0a0604bf);transition:opacity .5s}
+#stage:is([data-mode=film],[data-mode=fly],[data-mode=land]) #shade{opacity:.3}
+#stage[data-mode=floor] #shade{background:linear-gradient(#0a0604b8,#0a060400 21%),linear-gradient(#0a060400 66%,#0a0604cc),radial-gradient(120% 105% at 50% 46%,#0a060400 58%,#0a060499)}
+/* what floats on top */
+.ui{transition:opacity .35s,transform .45s cubic-bezier(.2,.7,.2,1),visibility 0s}
+.ui.away{opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .25s,transform .25s,visibility 0s .25s}
+#brand{position:absolute;left:clamp(16px,3.2vw,44px);top:clamp(16px,3.4vh,36px);pointer-events:none;text-shadow:0 1px 14px #0a060480}
+#brand h1{font:400 clamp(13px,1.25vw,19px)/1.35 Michroma,'Arial Black',sans-serif;text-transform:uppercase}
+#where{display:none;margin-top:5px;font-size:15px;color:#ffffffd9}
+#stage[data-mode=floor] #where{display:block}
+#corner{position:absolute;right:clamp(12px,2.6vw,36px);top:clamp(10px,2.4vh,26px)}
+.chip{min-height:44px;padding:0 17px;border-radius:22px;background:var(--bar);white-space:nowrap}
+.chip:hover,.go:hover{background:#2a1a12}
+#tag{position:absolute;left:0;top:0;font-weight:600;font-variation-settings:'opsz' 13;display:flex;align-items:center;gap:12px;pointer-events:none;font-size:clamp(24px,2.2vw,36px);line-height:1;text-shadow:0 1px 12px #0a060499;transition:opacity .2s}
+#tag::before{content:"";order:-1;width:var(--l,40px);height:2px;background:#fff;box-shadow:0 0 8px #0a060480}
+#lift{position:absolute;right:clamp(8px,1.5vw,22px);top:50%;margin:0;padding:6px;list-style:none;display:grid;border-radius:30px;background:var(--bar);translate:0 -56%}
+#lift button{width:44px;height:44px;border-radius:50%;font-size:17px;display:grid;place-items:center;color:var(--soft)}
+#lift button:hover{color:#fff}
+#lift [aria-current=true]{background:var(--lit);color:#23130c}
+/* the bar in front of the building: number, name, facts, open */
+#bar{position:absolute;left:clamp(12px,3vw,44px);right:clamp(12px,3vw,44px);bottom:max(29px,3.4vh);display:grid;grid-template-columns:auto minmax(150px,1fr) auto auto;align-items:center;gap:0 clamp(16px,2vw,30px);min-height:92px;padding:12px 18px 12px clamp(18px,2vw,30px);border-radius:14px;background:var(--bar)}
+#num{font-size:clamp(66px,6.6vw,104px);font-weight:600;font-variation-settings:'opsz' 17;line-height:.78;margin-top:-34px;letter-spacing:-.03em;min-width:.62em;text-align:center;text-shadow:0 2px 18px #0a060480}
+#name{font-style:italic;font-size:clamp(23px,2vw,31px);line-height:1.1}
+#sub{color:var(--soft);font-size:15px;margin-top:3px}
+.facts{display:flex}
+.facts div{padding:2px clamp(13px,1.5vw,24px);border-left:1px solid var(--line)}
+.facts dt{color:var(--soft);font-size:14px;line-height:1.25}
+.facts dd{font-variation-settings:'opsz' 11;font-size:clamp(17px,1.35vw,21px);line-height:1.3;white-space:nowrap}
+.go{min-height:50px;padding:0 24px;border-radius:25px;white-space:nowrap}
+.go.lit{background:#fff;color:#1b0f0a}
+.go.lit:hover{background:var(--lit)}
+/* the open floor */
+#top{position:absolute;right:clamp(12px,2.6vw,36px);top:clamp(10px,2.4vh,26px);display:flex;gap:8px;align-items:flex-start}
+#back svg,#pick svg,#card svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#back{display:flex;align-items:center;gap:9px;padding-left:12px}
+#choose{position:relative}
+#pick{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 13px 0 18px;border-radius:22px;background:var(--bar);white-space:nowrap}
+#pick span{font-weight:500;margin-right:clamp(0px,2vw,34px)}
+#pick b{font-size:17px}
+#pick:hover{background:#2a1a12}
+#pick svg{transition:transform .2s}
+#pick[aria-expanded=true] svg{transform:rotate(180deg)}
+#floors{position:absolute;right:0;top:52px;z-index:2;width:max(100%,284px);margin:0;padding:7px;list-style:none;border-radius:22px;background:#170d09f2}
+#floors button{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 13px;border-radius:16px;text-align:left;font-weight:500}
+#floors b{font-size:17px}
+#floors small{font-size:13px;color:var(--soft)}
+#floors button:hover{background:#ffffff14}
+#floors [aria-current=true]{background:var(--lit);color:#23130c}
+#floors [aria-current=true] small{color:#23130cc9}
+#dots{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:0;visibility:hidden}
+#dots.in{opacity:1;visibility:visible;transition:opacity .45s .1s}
+.dot{position:absolute;left:-18px;top:-18px;width:36px;height:36px;border-radius:50%;background:#170d09db;box-shadow:0 0 0 1.5px #ffe7bd66,0 3px 14px #0a060480;font-size:14px;pointer-events:auto;font-variant-numeric:tabular-nums}
+.dot::before{content:"";position:absolute;inset:-5px;border-radius:50%}
+.dot:hover,.dot.on,.dot:focus-visible{background:var(--lit);color:#23130c;box-shadow:0 0 0 5px #ffe7bd4d,0 3px 14px #0a060480}
+#peek{position:absolute;left:0;top:0;width:252px;padding:8px 8px 13px;border-radius:18px;background:#170d09f0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .16s}
+#peek.on{opacity:1;visibility:visible}
+#peek img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;background:#2a1a12;margin-bottom:9px}
+#peek b,#peek span{display:block;padding:0 7px;line-height:1.3}
+#peek b{font-weight:600;white-space:pre-wrap}
+#peek span{font-size:14px;color:var(--soft)}
+#under{position:absolute;left:clamp(16px,3.2vw,44px);bottom:clamp(20px,3.8vh,38px);display:grid;gap:12px;pointer-events:none;text-shadow:0 1px 14px #0a0604cc}
+#uname{font-style:italic;font-size:clamp(27px,2.9vw,46px);line-height:1.08}
+#usub{color:#ffffffd9}
+#ufacts div:first-child{border:0;padding-left:0}
+#list{display:none}
+#hint{position:absolute;left:50%;bottom:clamp(18px,4vh,40px);translate:-50% 0;padding:8px 15px;border-radius:18px;background:var(--bar);pointer-events:none;white-space:nowrap}
+#stage[data-mode=tower] #hint{bottom:calc(max(29px,3.4vh) + 112px)}
+/* a room, in its card */
+#veil{position:absolute;inset:-4px;background:#0f0a07 center/cover;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+#veil::after{content:"";position:absolute;inset:0;background:#0f0a079c}
+.open #veil{opacity:1;visibility:visible;transition:opacity .4s}
+#card{position:absolute;left:50%;top:50%;width:min(1080px,calc(100% - 40px),calc((100% - 40px)*1.9));max-width:calc((100vh - 170px)*16/9);translate:-50% -50%;padding:12px;border-radius:26px;background:#1c110cf2;box-shadow:0 0 0 1px #ffffff1f,0 30px 90px #000000a6;opacity:0;transform:scale(.965);transition:opacity .25s,transform .3s cubic-bezier(.2,.7,.2,1)}
+.open #card{opacity:1;transform:none}
+#win{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#2a1a12 var(--first) center/cover;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#win:active{cursor:grabbing}
+#look{opacity:0;pointer-events:auto;cursor:inherit;transition:opacity .3s;border-radius:16px}
+#win.on #look{opacity:1}
+#dial{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:7px;padding-right:18px;border-radius:33px;background:#170d09c4;pointer-events:none}
+#dial svg{width:62px;height:62px;stroke:none}
+#beam{fill:#ffe7bd52}
+#rim{fill:none;stroke:var(--lit);stroke-width:3;stroke-linecap:round}
+#dial circle{fill:#fff}
+#dial b{display:block;font-size:23px;font-weight:600;line-height:1.05;font-variant-numeric:tabular-nums}
+#dial span{font-size:14px}
+.round{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#170d09c9}
+.round:hover{background:#2a1a12}
+#shut{position:absolute;right:13px;top:13px}
+#tip{position:absolute;left:50%;bottom:14px;translate:-50% 0;padding:8px 15px;border-radius:18px;background:var(--bar);pointer-events:none;white-space:nowrap}
+#card footer{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 8px 6px 10px}
+#cs{font-size:14px;color:var(--soft)}
+#ct{font-style:italic;font-size:clamp(25px,2.4vw,35px);line-height:1.12;margin:1px 0 3px}
+#cn{color:#ffffffd9}
+#ways{display:flex;gap:8px;flex:none}
+#ways .round{border:1.5px solid #ffffff70;width:50px;height:50px}
+#line{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--lit);transition:width .3s linear}
+#stage:not([data-mode=film]) #line{display:none}
+#skip{position:absolute;left:50%;bottom:clamp(18px,4vh,40px);translate:-50% 0}
+#note{position:absolute;left:50%;top:14px;translate:-50% 0;z-index:3;padding:9px 15px;border-radius:18px;background:var(--bar);font-size:15px;text-align:center;max-width:calc(100% - 24px)}
+#small{position:absolute;right:clamp(12px,3vw,44px);bottom:8px;font-size:13px;color:#ffffffb8;pointer-events:none;text-shadow:0 1px 6px #0a0604}
+@media (max-width:1180px){#facts div:nth-child(n+4){display:none}}
+@media (max-width:1000px){#facts div:nth-child(n+3){display:none}}
+@media (max-width:860px),(max-aspect-ratio:11/10){
+ #bar{grid-template-columns:auto 1fr;gap:12px 14px;padding:14px 16px 16px;bottom:calc(max(6px,env(safe-area-inset-bottom)) + 24px);left:10px;right:10px}
+ #num{font-size:76px;margin-top:-30px;align-self:end}
+ #facts{grid-column:1/-1;justify-content:space-between}
+ #facts div{padding:0 0 0 12px}#facts div:first-child{border:0;padding-left:0}#facts div:nth-child(n){display:block}
+ .facts dt{font-size:13px}.facts dd{font-size:17px}
+ #enter{grid-column:1/-1}
+ #lift{right:8px;top:calc(50% - 83px);translate:0 -50%;padding:4px}#lift button{width:40px;height:clamp(33px,calc(12.5vh - 45px),44px)}
+ #small{left:10px;right:10px;bottom:max(6px,env(safe-area-inset-bottom));text-align:center}
+ #stage[data-mode] #hint{bottom:auto;top:76px}
+}
+@media (max-aspect-ratio:11/10){
+ /* upright: the open floor on top, its name and rooms below it */
+ #stage[data-mode=floor] #brand{display:none}
+ #top{left:10px;right:10px;top:10px;justify-content:space-between}
+ #stage[data-mode=floor] #shade{background:linear-gradient(#0f0a07,#0f0a0700 118px),linear-gradient(#0f0a0700 calc(var(--foot,60%) - 74px),#0f0a07 calc(var(--foot,60%) + 6px))}
+ #under{left:0;right:0;bottom:calc(max(6px,env(safe-area-inset-bottom)) + 28px);gap:10px}
+ #under>div,#ufacts{padding:0 16px}
+ #uname{font-size:clamp(27px,8vw,40px)}
+ #ufacts{justify-content:space-between}#ufacts div{padding:0 0 0 12px}
+ #list{display:flex;gap:8px;overflow-x:auto;padding:3px 16px;pointer-events:auto;scrollbar-width:none;scroll-padding:16px}
+ #list::-webkit-scrollbar{display:none}
+ #list button{display:flex;align-items:center;gap:9px;flex:none;min-height:46px;padding:0 17px 0 7px;border-radius:23px;background:#2b1b13;font-weight:500;white-space:nowrap}
+ #list b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--lit);color:#23130c;font-size:14px;font-weight:600}
+ #stage[data-mode=floor] #hint{top:66px}
+ #card{width:calc(100% - 20px);max-width:620px;padding:9px;border-radius:24px}
+ #win{aspect-ratio:auto;height:min(56vh,122vw)}
+ #card footer{flex-direction:column;align-items:stretch;gap:13px;padding:13px 7px 6px}
+ #ways .go{flex:1}
+ #dial svg{width:56px;height:56px}#dial b{font-size:20px}
+}
+@media (max-height:680px) and (min-aspect-ratio:11/10){#ufacts{display:none}}
+@media (max-width:380px){#small span{display:none}}
+@media (max-width:420px){#back span{display:none}#back{padding:0;width:44px;justify-content:center}}
+@media (max-height:480px) and (orientation:landscape){
+ #bar{grid-template-columns:auto minmax(120px,1fr) auto auto;min-height:70px;padding:8px 12px 8px 18px;bottom:10px;gap:0 14px}
+ #num{font-size:62px;margin-top:-20px}#facts{grid-column:auto}#enter{grid-column:auto}#facts div{padding:2px 12px;border-left:1px solid var(--line)}#facts div:nth-child(n+3){display:none}
+ #lift{top:4px;translate:none;grid-auto-flow:column;right:8px;padding:3px}#lift button{width:38px;height:38px}
+ #stage[data-mode] #hint{bottom:14px;top:auto}#stage[data-mode=tower] #hint{display:none}
+ #stage[data-mode=tower] #small{left:clamp(16px,3.2vw,44px);right:auto;top:clamp(52px,16vh,64px);bottom:auto;text-align:left}
+ #stage[data-mode=tower] #corner,#stage[data-mode=floor] #small{display:none}
+ #floors{display:none;width:560px}#floors:not([hidden]){display:grid;grid-template-columns:1fr 1fr}
+ #under{display:none}
+ #card{display:grid;grid-template-columns:minmax(0,1fr) 190px;width:calc(100% - 20px);max-width:900px;height:calc(100% - 20px);padding:8px;gap:4px}#card[hidden]{display:none}
+ #win{aspect-ratio:auto}
+ #card footer{flex-direction:column;align-items:stretch;justify-content:flex-end;padding:8px 10px 6px}#ct{font-size:23px}#cn{font-size:14px}#ways .go{flex:1;padding:0 12px}
+}
+@media (max-width:1180px) and (min-aspect-ratio:11/10){#stage[data-mode=floor] #hint{left:auto;right:clamp(12px,3vw,44px);translate:none;top:auto;bottom:36px}}
+@media (max-height:480px) and (orientation:landscape){#stage[data-mode=floor] #hint{bottom:14px}}
+</style>
+<main id="stage" data-mode="film">
+  <div id="plate">
+    <img id="gold" alt="The Eco-Atrium Library at golden hour, every floor lit from inside.">
+    <video id="film" src="film.mp4" poster="start.webp" muted playsinline preload="auto" aria-label="Film: from above the glass roof down to the front lawn"></video>
+  </div>
+  <img id="still" alt="">
+  <canvas id="view" tabindex="-1" role="img" aria-label="The open floor"></canvas>
+  <svg id="over" viewBox="0 0 1920 1080" aria-hidden="true"><g id="bands"></g><g id="zones"></g></svg>
+  <div id="shade"></div>
+  <div id="tag" class="serif" aria-hidden="true" hidden><span></span></div>
+  <header id="brand" class="ui"><h1>The Eco-Atrium<br>Library</h1><p id="where"></p></header>
+  <div id="corner" class="ui away"><button id="replay" class="chip">Watch the film</button></div>
+  <div id="top" class="ui away">
+    <button id="back" class="chip" aria-label="Back to the building"><svg viewBox="0 0 20 20"><path d="M16 10H4m5-6-6 6 6 6"/></svg><span>The building</span></button>
+    <div id="choose"><button id="pick" aria-expanded="false" aria-controls="floors"><span>Choose a floor</span><b></b><svg viewBox="0 0 20 20"><path d="m5 8 5 5 5-5"/></svg></button><ol id="floors" hidden></ol></div>
+  </div>
+  <ol id="lift" class="ui away" aria-label="Floors"></ol>
+  <section id="bar" class="ui away" aria-live="polite">
+    <div id="num" class="serif"></div><div><h2 id="name" class="serif"></h2><p id="sub"></p></div>
+    <dl id="facts" class="facts"></dl><button id="enter" class="go lit">Open this floor</button>
+  </section>
+  <section id="under" class="ui away"><div><h2 id="uname" class="serif"></h2><p id="usub"></p></div><dl id="ufacts" class="facts"></dl><div id="list"></div></section>
+  <div id="dots"></div>
+  <div id="peek" aria-hidden="true"><img alt=""><b></b><span></span></div>
+  <p id="hint" hidden></p>
+  <p id="small" class="ui away">Pictures and film are AI impressions<span> made from the 3D model</span></p>
+  <div id="veil"></div>
+  <section id="card" role="dialog" aria-modal="true" aria-labelledby="ct" hidden>
+    <div id="win"><canvas id="look" tabindex="0" role="img"></canvas>
+      <div id="dial" aria-hidden="true"><svg viewBox="0 0 64 64"><path id="beam"/><path id="rim"/><circle cx="32" cy="32" r="3.4"/></svg><p><b id="deg"></b><span>of 180°</span></p></div>
+      <button id="shut" class="round" aria-label="Close"><svg viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15"/></svg></button><p id="tip">Drag to look around</p></div>
+    <footer><div aria-live="polite"><p id="cs"></p><h2 id="ct" class="serif"></h2><p id="cn"></p></div><div id="ways"><button id="prevr" class="round" aria-label="Previous room"><svg viewBox="0 0 20 20"><path d="m12 4-6 6 6 6"/></svg></button><button id="nextr" class="go lit">Next room</button></div></footer>
+  </section>
+  <p id="note" hidden></p>
+  <button id="skip" class="chip">Skip film</button>
+  <i id="line"></i>
+</main>
+<script>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),wide=matchMedia('(min-width:900px),(min-width:640px) and (max-height:520px)');
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,rad=d=>d*Math.PI/180;
+const LV=[{"i":0,"id":"B","name":"Basement"},{"i":1,"id":"1","name":"Floor 1"},{"i":2,"id":"2","name":"Floor 2"},{"i":3,"id":"3","name":"Floor 3"},{"i":4,"id":"4","name":"Floor 4"},{"i":5,"id":"5","name":"Floor 5"},{"i":6,"id":"6","name":"Floor 6"},{"i":7,"id":"R","name":"Rooftop"}];
+/* ---------- The front photo: each storey's shape and glass in its pixels, where its label goes, and the point t the camera flies to [across, down, metres away] ----------
+   DEEP: how its distance maps are stored. DOLL: for each floor its picture from above (k = file, ar = shape, tan = half its height of view, q = distances, dc = metres to its middle) and its rooms: k = file, p = where the number sits [across, down, metres away]. */
+const FRONT={"0":{"zone":"","band":"","x":1604,"y":872,"t":[0.2448,0.7741,34.6,1.1]},"1":{"zone":"M299 859L1607 834L1597 761L318 728Z","band":"M312 855L1602 832L1594 766L328 738Z","x":1605,"y":800,"t":[0.526,0.7407,43.3,0],"s":[0.00913,-0.00375,-7.04,0.00492,-0.00362,-1.89,-0.00514,0.00335,2.28,-0.01074,-0.00345,15.51]},"2":{"zone":"M317 727L1601 759L1597 728L1564 726L1556 684L800 575L787 577L497 677L325 670Z","band":"M1048 620L1053 712L1365 732L1366 717L1561 725L1556 689ZM778 606L721 622L718 679L775 667Z","x":1600,"y":722,"t":[0.6719,0.6389,50.1,0],"s":[0.01032,0.02542,-29.99,0.00308,-0.0003,-2.74,-0.00329,0.00032,2.92,-0.01082,-0.01057,21.67]},"3":{"zone":"M478 676L497 676L787 576L800 575L1557 684L1554 657L1533 652L1524 585L702 512L671 576L622 577L615 601L481 654Z","band":"M924 538L924 544L1385 625L1387 642L1528 650L1521 589Z","x":1555,"y":640,"t":[0.6458,0.5481,54.6,0],"s":[0.00817,0.07045,-49.86,0.00141,0.00068,-1.74,-0.00157,-0.00082,1.98,-0.00633,-0.04486,34.43]},"4":{"zone":"M582 611L615 599L622 576L658 578L660 599L661 580L672 574L702 512L1527 583L1524 554L1467 548L1462 519L799 394L719 470L631 462L609 575L582 597Z","band":"M766 444L770 451L1171 515L1172 533L1201 537L1201 521L1462 546L1458 523L804 404L803 422L790 422Z","x":1526,"y":563,"t":[0.5417,0.4352,51.5,0],"s":[0.00857,0.02861,-21.52,-0.00026,-0.00043,0.51,9e-05,0.00026,-0.25,-0.00676,-0.01158,12.26]},"5":{"zone":"M646 460L646 463L718 470L798 394L1462 518L1465 528L1500 521L1496 494L1418 477L1412 448L771 325L764 336L748 335Z","band":"M777 333L778 340L1412 474L1410 452Z","x":1498,"y":508,"t":[0.5625,0.3556,57.8,0],"s":[0.00793,0.03191,-19.23,-0.00182,0.00084,1.52,0.00166,-0.00102,-1.26,-0.00681,-0.00942,9.5]},"6":{"zone":"M595 480L625 484L629 462L644 462L747 335L763 336L771 325L1412 447L1417 475L1493 453L1488 434L1482 382L780 166L602 413Z","band":"M605 427L605 440L785 240L1485 434L1479 386L794 176L783 178Z","x":1489,"y":416,"t":[0.5677,0.2593,54.7,0],"s":[0.00373,0.03799,-13.22,-0.00303,-0.00117,3.39,0.0029,0.00086,-3.13,-0.00209,-0.01948,5.76]},"7":{"zone":"M600 412L780 166L979 225L1480 382L1488 382L1484 354L778 122L602 387Z","band":"","x":1487,"y":368,"t":[0.526,0.1917,52.6,8,-0.27],"s":[0.00142,0.04667,-9.87,-0.00426,-0.00159,4.63,0.00415,0.00119,-4.38,-0.00054,-0.02251,2.55]}},DEEP={"front":{"q":[0,0.14797],"v0":0,"v1":1},"front-tall":{"q":[0,0.72746],"v0":-0.55,"v1":2.0}},
+DOLL=[{"k":"basement","ar":1.5,"tan":0.45495,"q":[0.00625,0.020452],"dc":64.55,"rooms":[{"k":"basement-cars","t":"Car park","d":"36 car bays, one flight below the entrance hall","p":[0.7251,0.4703,62.32],"c":34},{"k":"basement-lobby","t":"Lift lobby","d":"161 m² behind glass, with lifts to every floor","p":[0.5656,0.4111,65.34]},{"k":"basement-moto","t":"Motorcycle bays","d":"372 m² near the lifts","p":[0.2804,0.3262,70.23],"c":44},{"k":"basement-access","t":"Accessible bays","d":"Four wide bays right beside the lift lobby","p":[0.4681,0.3303,69.97]}]},
+{"k":"floor-1","ar":1.5,"tan":0.45495,"q":[0.00625,0.015975],"dc":64.58,"rooms":[{"k":"floor-1-hall","t":"Entrance hall","d":"284 m² behind the glass front","p":[0.4666,0.7252,52.03]},
+{"k":"floor-1-garden","t":"Garden court","d":"161 m² of planting under the open atrium","p":[0.5711,0.4758,62.12]},
+{"k":"floor-1-cafe","t":"Café","d":"255 m², with its own kitchen","p":[0.217,0.5445,58.97],"c":-38},
+{"k":"floor-1-gallery","t":"Exhibition gallery","d":"248 m² with 19 display plinths","p":[0.3066,0.2563,74.91]},
+{"k":"floor-1-reading","t":"Reading room","d":"209 m², with 34 low bookcases","p":[0.7361,0.2981,72.08]},
+{"k":"floor-1-desk","t":"Information desk","d":"The first stop in the main hall","p":[0.3833,0.3707,67.65]},
+{"k":"floor-1-lounge","t":"Lounge","d":"265 m², with eight loungers and a row of bookcases","p":[0.7886,0.5685,57.94]}]},
+{"k":"floor-2","ar":1.5,"tan":0.45495,"q":[0.00625,0.018418],"dc":58.94,"rooms":[{"k":"floor-2-browse","t":"Browsing room","d":"194 m² of low, open shelves","p":[0.3444,0.2517,66.18]},
+{"k":"floor-2-bar","t":"Reading bar","d":"Counters on both sides, with high stools","p":[0.6171,0.3081,62.84]},
+{"k":"floor-2-collect","t":"Collection room","d":"86 m² of tall shelves","p":[0.6943,0.2579,65.8]},
+{"k":"floor-2-meet","t":"Meeting corner","d":"Four tables beside the windows","p":[0.6532,0.1603,72.42]},
+{"k":"floor-2-shelves","t":"Main shelves","d":"297 m², with 17 tall bookcases","p":[0.3591,0.5334,52.3],"c":22},
+{"k":"floor-2-front","t":"Front reading room","d":"198 m², with eight long tables","p":[0.2016,0.7238,45.81]},
+{"k":"floor-2-lounge","t":"Lounge","d":"161 m² with curved white benches","p":[0.7681,0.5468,51.79]}]},
+{"k":"floor-3","ar":1.5,"tan":0.45495,"q":[0.010299,0.019728],"dc":49.82,"rooms":[{"k":"floor-3-work","t":"Front workspace","d":"377 m² of desks along the glass front","p":[0.503,0.6723,40.52],"c":-14},
+{"k":"floor-3-left","t":"Workspace, left","d":"264 m² with desks for groups of four","p":[0.3319,0.2636,55.95],"c":15},
+{"k":"floor-3-right","t":"Workspace, right","d":"252 m² with desks for groups of four","p":[0.696,0.2636,55.95],"c":26},
+{"k":"floor-3-atrium","t":"Atrium","d":"A 140 m² opening from the garden up to the skylight","p":[0.4873,0.4386,48.11]},
+{"k":"floor-3-seats","t":"Atrium seating","d":"Sofas back to back beside the opening","p":[0.2362,0.4487,47.72]}]},
+{"k":"floor-4","ar":1.5,"tan":0.45495,"q":[0.009543,0.019972],"dc":47.76,"rooms":[{"k":"floor-4-lounge","t":"Lounge","d":"59 m² with sofas and armchairs","p":[0.3722,0.262,53.89],"c":-18},
+{"k":"floor-4-left","t":"Book stacks, left","d":"182 m², with ten tall shelves","p":[0.2617,0.2697,53.51]},
+{"k":"floor-4-right","t":"Book stacks, right","d":"221 m², with 21 tall shelves","p":[0.6932,0.2481,54.6],"c":-16},
+{"k":"floor-4-booths","t":"Booth lounge","d":"37 m² with four booths beside the atrium","p":[0.3196,0.6869,38.59],"c":24},
+{"k":"floor-4-front","t":"Front stacks","d":"284 m² of tall shelves along the glass front","p":[0.6235,0.7122,37.95],"c":-24},
+{"k":"floor-4-seats","t":"Atrium seating","d":"Sofas back to back beside the opening","p":[0.2127,0.4659,45.28]}]},
+{"k":"floor-5","ar":1.5,"tan":0.45495,"q":[0.008795,0.022885],"dc":46.3,"rooms":[{"k":"floor-5-study","t":"Study hall","d":"203 m², with 66 seats at three long tables","p":[0.3144,0.2653,52.52]},
+{"k":"floor-5-research","t":"Research room","d":"200 m², with a curved staff desk","p":[0.6897,0.2978,50.97]},
+{"k":"floor-5-wait","t":"Waiting area","d":"112 m², with three sofas beside the study hall","p":[0.2486,0.4084,46.35]},
+{"k":"floor-5-gallery","t":"Front gallery","d":"165 m², open to the terrace","p":[0.501,0.6916,37.6]},
+{"k":"floor-5-booths","t":"Study booths","d":"23 quiet desks in two rows","p":[0.3844,0.7531,36.12]},
+{"k":"floor-5-seats","t":"Atrium seating","d":"Sofas back to back beside the opening","p":[0.2016,0.523,42.36]}]},
+{"k":"floor-6","ar":1.5,"tan":0.45495,"q":[0.007522,0.01895],"dc":52.25,"rooms":[{"k":"floor-6-hall","t":"Auditorium","d":"211 m², with 88 seats facing the stage","p":[0.6998,0.2725,58.72]},
+{"k":"floor-6-meet","t":"Meeting room","d":"94 m², with one oval table for 24","p":[0.3729,0.2725,58.72]},
+{"k":"floor-6-train","t":"Training room","d":"184 m², with two long tables","p":[0.2578,0.2967,57.44]},
+{"k":"floor-6-office","t":"Director’s office","d":"77 m² at the front of the building","p":[0.4799,0.6625,43.17]},
+{"k":"floor-6-studio","t":"Studio","d":"121 m² with a low stage","p":[0.1724,0.6713,42.91],"c":-16},
+{"k":"floor-6-staff","t":"Staff office","d":"58 m² of desks along the glass front","p":[0.645,0.6847,42.52],"c":-28}]},
+{"k":"rooftop","ar":1.5,"tan":0.45495,"q":[0.006928,0.018541],"dc":52.83,"rooms":[{"k":"rooftop-solar","t":"Solar panels","d":"443 m² of panels round the skylight","p":[0.223,0.605,45.42]},
+{"k":"rooftop-sky","t":"Skylight","d":"180 m² of glass over the atrium","p":[0.4829,0.4676,50.31]},
+{"k":"rooftop-open","t":"Open roof","d":"About 1,130 m² with a view all round","p":[0.6461,0.2738,59.31]}]}];
+/* ---------- What buyers read: every floor in the bar ---------- */
+const SELL={
+ R:{n:'Solar roof',s:'Solar panels round a glass skylight',f:[['Height','30 m'],['Area','1,630 m²'],['Solar panels','443 m²'],['Skylight','180 m²']]},
+ 6:{n:'Administration',s:'Offices, meeting rooms and an auditorium',f:[['Height','25 m'],['Area','1,600 m²'],['Auditorium','88 seats']]},
+ 5:{n:'Academic & Research',s:'Quiet study, with a terrace all round',f:[['Height','20 m'],['Area','1,270 m²'],['Terrace','410 m²'],['Study hall','66 seats']]},
+ 4:{n:'Reading & Lounge',s:'Book stacks, sofas and four booths',f:[['Height','15 m'],['Area','1,380 m²'],['Terrace','400 m²'],['Booths','4']]},
+ 3:{n:'Digital Hub',s:'Desks in every corner of the floor',f:[['Height','10 m'],['Area','1,480 m²'],['Terrace','700 m²'],['Desk seats','152']]},
+ 2:{n:'General Collection',s:'The largest of the upper floors',f:[['Height','5 m'],['Area','2,100 m²'],['Terrace','610 m²']]},
+ 1:{n:'Main Hub',s:'Entrance hall, café, gallery and garden',f:[['Height','Street level'],['Area','2,670 m²'],['Garden','161 m²'],['Café','255 m²']]},
+ B:{n:'Parking',s:'Under the library, next to the lifts',f:[['Height','3.5 m below'],['Area','2,690 m²'],['Car bays','36'],['Accessible','4']]}};
+const label=L=>L.id==='B'?'Basement':L.id==='R'?'Rooftop':L.name,slug=L=>label(L).toLowerCase().replace(' ','-'),two=n=>(n<10?'0':'')+n;
+
+/* ---------- State ----------
+   mode: film, tower (the front photo), fly (on the way), floor (one storey from above, its ceiling off), land (back to the photo).
+   sel = floor in the bar, fl = the open floor, rm = the room in the card, card = is a room open? */
+const stage=$('#stage'),plate=$('#plate'),film=$('#film'),gold=$('#gold'),still=$('#still'),bar=$('#bar'),lift=$('#lift'),hintEl=$('#hint'),pick=$('#pick'),floors=$('#floors'),pins=$('#dots'),known={},shots={};
+let soon=0,mode='film',sel=4,fl=-1,rm=0,card=0,W=1,H=1,D3=null,trip=0,tall=null,ready=0,waiting='',tagged=[];
+const later=(f,ms)=>{const n=trip;return setTimeout(()=>n===trip&&f(),calm.matches?Math.min(ms,30):ms)};   // dropped when the buyer has moved on
+const cv=$('#view'),TAN=Math.tan(rad(27)),AR=16/9;                   // the front photo is 54° high
+const set=(e,t)=>{if(e.textContent!==t)e.textContent=t},mouse=e=>e.pointerType==='mouse',upright=()=>W/H<1.1,hover=()=>matchMedia('(hover:hover) and (pointer:fine)').matches;
+const show=(e,on)=>{e.classList.toggle('away',!on);e.inert=!on};      // fades a control in or out
+const pull=u=>shots[u]||(shots[u]=new Promise((ok,no)=>{const e=new Image;e.onload=()=>(e.decode?e.decode().catch(()=>{}):Promise.resolve()).then(()=>ok(e));e.onerror=()=>{delete shots[u];no()};e.src=u}));
+let keys=0;addEventListener('keydown',()=>keys=1,true);addEventListener('pointerdown',()=>keys=0,true);   // whoever works with the keyboard gets the focus put where they go next
+
+/* ---------- The front photo ----------
+   The plate is its 16:9 frame, 1920 by 1080. On tall screens a taller copy is used, with more sky above and more lawn below. */
+const PW=1920,PH=1080,pic={s:1,x:0,y:0},bands=$('#bands'),zones=$('#zones');
+bands.innerHTML=Object.entries(FRONT).map(([i,f])=>f.zone?`<g data-f="${i}"><path class="h" d="${f.zone}"/><path class="z" d="${f.zone}"/>${f.band?`<path class="b" d="${f.band}"/>`:''}</g>`:'').join('');zones.innerHTML=Object.entries(FRONT).map(([i,f])=>f.zone?`<path data-f="${i}" d="${f.zone}"/>`:'').join('');
+function lay(slow){
+ const t=W/H<1.42;if(t!==tall){tall=t;plate.classList.toggle('tall',t);gold.src=t?'front-tall.webp':'front.webp'}
+ const cover=Math.max(W/PW,H/PH);let s=cover*1.02,x=(W-PW*s)/2,y=clamp(H*.06-120*s,H-PH*s,0);
+ if(t){s=Math.max(W/PW,Math.min((W-44)/1000,H*.5/745));x=clamp((W-44)/2-(1312*s<W-60?953:1060)*s,W-PW*s,0);y=H*.37-490*s}
+ Object.assign(pic,{s,x,y});let X=x,Y=y,q=1;if(mode==='film'){q=cover/s;X=(W-PW*cover)/2;Y=(H-PH*cover)/2}
+ for(const e of[plate,$('#over')])Object.assign(e.style,{transition:slow&&!calm.matches?'transform 1.5s cubic-bezier(.45,0,.2,1)':'',width:PW*s+'px',height:PH*s+'px',transform:`translate(${X}px,${Y}px) scale(${q})`});tag()}
+function tag(){                                                      // the floor's name beside it, at the end of a thin line
+ const f=FRONT[sel],e=$('#tag'),on=mode==='tower'&&!tall;e.hidden=!on;if(!on)return;set(e.firstChild,label(LV[sel]));const[a,b,c,d,m,n]=D3?D3.shift():[1,0,0,1,0,0],x=pic.x+(a*f.x+c*f.y+m)*pic.s+10,l=W-90-x-e.firstChild.offsetWidth;e.style.visibility=l<14?'hidden':'';e.style.setProperty('--l',Math.min(l-12,Math.max(24,W*.036))+'px');e.style.transform=`translate(${x}px,${pic.y+(b*f.x+d*f.y+n)*pic.s}px) translateY(-50%)`}
+
+/* ---------- The bar and the floor buttons ---------- */
+lift.innerHTML=[...LV].reverse().map(L=>`<li><button data-f="${L.i}" aria-label="${label(L)}, ${SELL[L.id].n}">${L.id}</button></li>`).join('');
+floors.innerHTML=[...LV].reverse().map(L=>`<li><button data-g="${L.i}"><b>${L.id}</b><span>${SELL[L.id].n}</span><small>${DOLL[L.i].rooms.length} ${L.id==='R'?'views':'rooms'}</small></button></li>`).join('');
+const facts=q=>q.f.map(([k,v])=>`<div><dt>${k}</dt><dd class="serif">${v}</dd></div>`).join('');
+function select(i){
+ sel=i;const L=LV[i],q=SELL[L.id];set($('#num'),L.id);set($('#name'),q.n);set($('#sub'),q.s);$('#facts').innerHTML=facts(q);
+ for(const p of bands.children)p.classList.toggle('on',+p.dataset.f===i);$$('#lift button').forEach(b=>b.setAttribute('aria-current',+b.dataset.f===i));if(D3)D3.lines();tag();
+ clearTimeout(soon);if(mode==='tower')soon=setTimeout(()=>warm(i),350)}
+const warm=i=>{const d=DOLL[i];if(!d)return;pull(d.k+'.webp').catch(()=>{});if(D3)pull(d.k+'-d.webp').catch(()=>{})};   // fetch a floor before it is asked for
+
+/* ---------- What shows in each mode ---------- */
+function go(m){
+ mode=m;stage.dataset.mode=m;const t=m==='tower',f=m==='floor';
+ show(bar,t);show(lift,t);show($('#brand'),t||f||m==='film');show($('#corner'),t);show($('#top'),f);show($('#under'),f);show($('#small'),t||f);cv.tabIndex=f?0:-1;if(!f)menu(0);pins.classList.toggle('in',f);pins.inert=!f;
+ $('#skip').hidden=m!=='film';if(t){fl=-1;still.classList.remove('on');later(()=>D3&&D3.ready().catch(()=>{}),900)}tag();words();if(keys){const e=t?$('#lift [aria-current=true]'):f?pins.firstChild:0;if(e)e.focus({preventScroll:true})}}
+function words(){const t=waiting||(known[mode]?'':{tower:tall?'Tap a floor':'Choose a floor',floor:hover()?'Click a number to look inside':'Tap a number to look inside'}[mode]||'');hintEl.hidden=!t||!!card;set(hintEl,t)}
+const wait=t=>{waiting=t;$('#enter').setAttribute('aria-busy',!!t);words()};
+const mark=i=>{try{history.replaceState(null,'',i<0?location.pathname+location.search:'#'+slug(LV[i]))}catch(e){}};
+const oops=()=>{wait('');const n=$('#note');n.textContent='That picture didn’t load. Check the connection and try again.';n.hidden=false;setTimeout(()=>n.hidden=true,3800)};
+function menu(on){floors.hidden=!on;pick.setAttribute('aria-expanded',!!on);if(on){const b=$(`#floors [data-g="${fl}"]`);if(keys&&b)b.focus()}}
+
+/* ---------- The open floor: its name, its numbered rooms ---------- */
+function furnish(i){
+ const L=LV[i],q=SELL[L.id],d=DOLL[i];set($('#where'),label(L)+', '+q.n);set($('#pick b'),L.id);set($('#uname'),q.n);set($('#usub'),q.s);$('#ufacts').innerHTML=facts(q);$$('#floors button').forEach(b=>b.setAttribute('aria-current',+b.dataset.g===i));
+ cv.setAttribute('aria-label',`${label(L)} from above, with its ceiling off. ${d.rooms.length} numbered rooms.`);$('#veil').style.backgroundImage=`url(${d.k}-t.webp)`;pins.textContent='';const list=$('#list');list.textContent='';
+ tagged=d.rooms.map((r,k)=>{const e=document.createElement('button'),c=document.createElement('button'),b=document.createElement('b');e.className='dot';e.textContent=two(k+1);e.setAttribute('aria-label',`${r.t}. ${r.d}`);e.onclick=()=>look(k);e.onpointerenter=v=>mouse(v)&&peek(k);e.onpointerleave=()=>peek(-1);e.onfocus=()=>keys&&peek(k);e.onblur=()=>peek(-1);pins.append(e);
+  b.textContent=two(k+1);c.append(b,r.t);c.onclick=()=>look(k);list.append(c);return{e,p:r.p,x:0,y:0}});list.scrollLeft=0;foot()}
+const foot=()=>{const g=DOLL[fl];if(g){const q=seat(g);stage.style.setProperty('--foot',Math.round(((1-q.oy)/2+q.f/2)*H)+'px')}};      // where the picture ends on an upright screen
+function dots(c){                                                    // the numbers stay on their rooms while the view moves
+ const g=DOLL[fl];if(!g)return;const end=upright()?(1-seat(g).oy)/2*H+seat(g).f*H/2:H;for(const t of tagged){const[x,y]=spot(g,c,t.p),ok=x>14&&x<W-14&&y>50&&y<end-6;t.x=x;t.y=y;t.e.style.visibility=ok?'':'hidden';if(ok)t.e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`}}
+function peek(k){                                                    // a small picture beside the number under the mouse
+ const p=$('#peek');if(k<0||card||mode!=='floor'||!hover()&&!keys)return p.classList.remove('on');const r=DOLL[fl].rooms[k],t=tagged[k];pull(r.k+'.webp').catch(()=>{});const w=p.offsetWidth,h=p.offsetHeight;$('#peek img').src=r.k+'-t.webp';set($('#peek b'),`${two(k+1)}  ${r.t}`);set($('#peek span'),r.d);
+ p.style.transform=`translate(${t.x+34+w<W-12?t.x+30:t.x-30-w}px,${clamp(t.y-h*.25,74,H-h-14)}px)`;p.classList.add('on')}
+
+/* ---------- One room, in a card over the floor ---------- */
+const layer=()=>[$('#brand'),$('#top'),$('#under'),pins];
+function look(k){
+ const d=DOLL[fl];if(mode!=='floor'||!d)return;const n=d.rooms.length,r=d.rooms[rm=(k+n)%n],first=!card;known.floor=1;peek(-1);menu(0);
+ set($('#cs'),`${label(LV[fl])}, ${LV[fl].id==='R'?'view':'room'} ${two(rm+1)} of ${two(n)}`);set($('#ct'),r.t);set($('#cn'),r.d);$('#look').setAttribute('aria-label',`${r.t}. ${r.d}. Drag or use the left and right arrow keys to look around.`);$('#win').style.setProperty('--first',`url(${r.k}-t.webp)`);
+ tagged.forEach((t,i)=>t.e.classList.toggle('on',i===rm));if(first){card=1;$('#card').hidden=false;$('#card').offsetWidth;stage.classList.add('open');for(const e of layer())e.inert=true;words();$('#tip').hidden=!!known.room;Look.start();$(keys?'#look':'#shut').focus({preventScroll:true})}
+ Look.show(r.k,(r.c||0)*Math.PI/180,first).catch(()=>{if(card){shut();oops()}});for(const j of[1,-1])pull(d.rooms[(rm+j+n)%n].k+'.webp').catch(()=>{})}
+function shut(){
+ if(!card)return;card=0;stage.classList.remove('open');const k=rm;setTimeout(()=>{if(!card){$('#card').hidden=true;Look.clear()}},calm.matches?0:320);for(const e of layer())e.inert=false;tagged.forEach(t=>t.e.classList.remove('on'));words();if(D3)D3.wake();if(tagged[k])tagged[k].e.focus({preventScroll:true})}
+
+/* ---------- Ways through the building ---------- */
+async function visit(i,k=-1){
+ const n=++trip,from=mode,slow=setTimeout(()=>n===trip&&wait('Opening the floor…'),350);if(card)shut();menu(0);peek(-1);select(i);
+ try{
+  const up=i>fl,arrive=()=>{if(n!==trip)return;go('floor');if(k>=0)look(k);warm(i+1);warm(i-1);later(()=>pull(DOLL[i].rooms[0].k+'.webp').catch(()=>{}),900)},start=!D3?await pull(DOLL[i].k+'.webp').then(()=>()=>plain(i,from,arrive)):from==='floor'?await D3.swap(i,up,()=>{}):await D3.enter(i,from,arrive);
+  clearTimeout(slow);if(n!==trip)return;wait('');fl=i;mark(i);furnish(i);if(D3&&from==='floor'){start();return arrive()}go('fly');start()}
+ catch(e){clearTimeout(slow);if(n===trip){oops();if(mode==='fly')go('tower')}}}
+async function leave(){                                              // back to the front of the building
+ const was=mode;if(was!=='floor'&&was!=='fly')return;if(card)shut();const n=++trip;wait('');mark(-1);
+ if(!D3){still.classList.remove('on');go('tower');return lay()}
+ try{const start=await D3.leave(()=>n===trip&&go('tower'));if(n!==trip)return;go('land');start()}catch(e){go('tower')}}
+const flatly=()=>{const g=DOLL[fl];if(!g)return;const q=seat(g),h=q.f*H,w=h*g.ar;Object.assign(still.style,{width:w+'px',height:h+'px',transform:`translate(${W/2*(1+S.x)-w/2}px,${(1-q.oy)/2*H-h/2}px)`});dots(over(g,{...S,a:0,b:0}))};
+function plain(i,from,done){                                         // without a graphics chip: the same picture, but it stands still
+ const f=FRONT[i];Object.assign(S,{a:0,b:0,k:1,x:0,y:0});if(from==='tower'&&!calm.matches){const s=2.4;plate.style.transition='transform 1s cubic-bezier(.5,0,.8,.4)';plate.style.transform=`translate(${W/2-f.t[0]*PW*pic.s*s}px,${H/2-f.t[1]*PH*pic.s*s}px) scale(${s})`}
+ later(()=>{still.src=DOLL[i].k+'.webp';flatly();still.classList.add('on');later(()=>{lay();done()},450)},from==='tower'?700:0)}
+
+/* ---------- The film ---------- */
+function run(){const p=film.play();if(p)p.catch(()=>{if(mode==='film'&&!ready)done()})}
+function done(){if(mode!=='film')return;trip++;film.pause();go('tower');lay(true);later(sweep,1300)}
+function sweep(){if(calm.matches||known.tower)return;[1,2,3,4,5,6,7,6,5,4].forEach((i,n)=>later(()=>{if(!known.tower&&mode==='tower')select(i)},n*140))}   // once, to show that the floors can be chosen
+function replay(){trip++;known.tower=1;film.currentTime=0;go('film');lay(true);run()}
+let stall=0;film.addEventListener('playing',()=>{ready=1;clearTimeout(stall)});film.addEventListener('waiting',()=>{clearTimeout(stall);stall=setTimeout(done,3500)});   // a film that keeps stopping gives way to the photo
+film.addEventListener('ended',done);film.addEventListener('timeupdate',()=>$('#line').style.width=film.currentTime/(film.duration||10)*100+'%');
+film.addEventListener('error',()=>{if(film.dataset.b)return done();film.dataset.b=1;fetch('film.mp4').then(r=>r.ok?r.blob():Promise.reject()).then(b=>{film.src=URL.createObjectURL(b);if(mode==='film')run()}).catch(done)});   // some browsers only play a file they can ask for in pieces
+
+/* ---------- Hands and keys ---------- */
+let fresh=0;                                                         // this touch chose the floor, so it doesn't open it as well
+const pickAt=e=>{const f=e.target.closest('[data-f]');return f&&mode==='tower'?+f.dataset.f:-1};
+for(const box of[zones,lift]){
+ box.addEventListener('pointerover',e=>{const i=pickAt(e);if(i>=0&&mouse(e)){known.tower=1;words();if(i!==sel)select(i)}});
+ box.addEventListener('pointerdown',e=>{const i=pickAt(e);fresh=0;if(i>=0){known.tower=1;words();if(i!==sel){fresh=!mouse(e);select(i)}}});
+ box.addEventListener('focusin',e=>{const i=pickAt(e);if(i>=0&&e.target.matches(':focus-visible')){known.tower=1;words();select(i)}});
+ box.addEventListener('click',e=>{const i=pickAt(e);if(i<0||fresh){fresh=0;return}visit(i)})}
+bar.addEventListener('pointerenter',()=>{if(mode==='tower'){known.tower=1;words()}});       // the floors stop changing by themselves once someone goes to the bar
+lift.addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();e.stopPropagation();const a=$$('#lift button'),n=a[a.indexOf(document.activeElement)+d];if(n)n.focus()});
+floors.addEventListener('keydown',e=>{const d={ArrowDown:1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();const a=$$('#floors button'),n=a[a.indexOf(document.activeElement)+d];if(n)n.focus()});
+floors.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const i=+b.dataset.g;menu(0);if(i!==fl)visit(i)});
+pick.onclick=()=>menu(floors.hidden);addEventListener('pointerdown',e=>{if(!floors.hidden&&!e.target.closest('#choose'))menu(0)},true);
+$('#enter').onclick=()=>visit(sel);$('#back').onclick=leave;$('#skip').onclick=done;$('#replay').onclick=replay;$('#shut').onclick=$('#veil').onclick=shut;$('#nextr').onclick=()=>look(rm+1);$('#prevr').onclick=()=>look(rm-1);
+$('#card').addEventListener('keydown',e=>{if(e.key!=='Tab')return;const a=[$('#look'),$('#shut'),$('#prevr'),$('#nextr')],i=a.indexOf(document.activeElement);e.preventDefault();a[(i+(e.shiftKey?-1:1)+a.length)%a.length].focus()});
+addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='Escape')mode==='film'?done():card?shut():!floors.hidden?(menu(0),pick.focus()):leave();const u={ArrowUp:1,ArrowDown:-1}[e.key];if(u&&mode==='tower'){e.preventDefault();known.tower=1;words();select(clamp(sel+u,0,LV.length-1))}if(e.key==='Enter'&&mode==='tower'&&document.activeElement===document.body)visit(sel)});
+{let x0=null;still.addEventListener('pointerdown',e=>{x0=e.clientX;try{still.setPointerCapture(e.pointerId)}catch(_){}});still.addEventListener('pointermove',e=>{if(x0===null)return;const m=Math.max(0,seat(DOLL[fl]).hx*.985-1);S.x=clamp(S.x+2*(e.clientX-x0)/W,-m,m);x0=e.clientX;flatly()});for(const k of['pointerup','pointercancel'])still.addEventListener(k,()=>x0=null)}
+/* ---------- Pictures you can move in ----------
+   Every picture is drawn as a fine sheet whose points sit at their real distance from the camera, so near things pass in front of far ones.
+   The camera that took it stands at 0,0,0 and looks along -z. Distances are in metres. */
+const GPU=(()=>{
+ const o={alpha:false,antialias:true,powerPreference:'high-performance',failIfMajorPerformanceCaveat:true},gl=cv.getContext('webgl2',o)||cv.getContext('webgl',o);if(!gl||!gl.getExtension('OES_element_index_uint')&&!gl.texStorage2D||!gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS))return null;
+ const VS=`precision highp float;attribute vec2 a;uniform mat4 M;uniform vec4 K,G;uniform vec2 Q;uniform float A;uniform sampler2D D;varying vec2 t;varying float s;
+float near(vec2 p){vec3 e=texture2D(D,clamp(p,0.,1.)).rgb;float q=max(Q.x+Q.y*(e.r*65280.+e.g*255.)/65535.,.0002);return e.b>0.?mix(q,e.b*.04,A):q;}
+void main(){t=a;float q=min(near(a),G.w),z=1./q;s=0.;
+ if(G.z>0.&&q>.011){float u=near(a-vec2(0.,G.y)),d=near(a+vec2(0.,G.y));s=G.z*max(step(.011,u)*smoothstep(.025,.06,(q-u)/q),step(.011,d)*smoothstep(.025,.06,(d-q)/q));}   // a terrace, which can't be seen from the lawn: see the colour below
+ gl_Position=M*vec4((a.x*2.-1.)*K.x*z,(1.-2.*mix(K.z,K.w,a.y))*K.y*z,-z,1.);}`;
+ const FS=`precision highp float;uniform sampler2D C;uniform vec4 B,W;uniform vec4 S;varying vec2 t;varying float s;
+vec3 at(vec2 p){vec2 o=max(abs(p-.5)-.5,0.),k=S.z*vec2(1.,.4);return texture2D(C,clamp(p,0.,1.)-sign(p-.5)*o/(1.+o/k),-.5).rgb;}   // past its edge the photo goes on as in a mirror, slower and slower
+void main(){vec3 c;
+ if(B.z>.002){float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));c=vec3(0.);for(int i=0;i<14;i++)c+=at(mix(t,B.xy,B.z*(float(i)+n)/14.));c/=14.;}
+ else c=at(t);
+ c=mix(c,vec3(.30,.205,.14)+c*.12,s);if(S.w>0.)c=mix(c,vec3(.06,.04,.027),S.w*.97*smoothstep(-.075,.012,abs(t.x-.5)-.5));   // on a very wide screen the floor fades out at both sides
+ vec2 p=abs(gl_FragCoord.xy*S.xy-1.);gl_FragColor=vec4(c*B.w,W.w*smoothstep(0.,W.z,W.x-p.x)*smoothstep(0.,W.z,W.y-p.y));}`;
+ let P,U,grids={},store=new Map;
+ const boot=()=>{
+  const sh=(k,s)=>{const x=gl.createShader(k);gl.shaderSource(x,s);gl.compileShader(x);return x};P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FS));gl.bindAttribLocation(P,0,'a');gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))return 0;
+  gl.useProgram(P);U={};for(const k of'MKQDCBWSGA')U[k]=gl.getUniformLocation(P,k);gl.uniform1i(U.D,1);gl.enableVertexAttribArray(0);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(.06,.04,.027,1);grids={};store=new Map;return 1};
+ if(!boot())return null;
+ const grid=(w,h,m)=>grids[w+'x'+h]||(grids[w+'x'+h]=(()=>{           // the sheet: one point per pixel of the distance map, and a rim that goes on past the photo by m
+  const v=new Float32Array(w*h*2),x=new Uint32Array((w-1)*(h-1)*6),e=(i,n)=>i?i===n-1?1+m:(i+.5)/n:-m;let k=0;for(let j=0;j<h;j++)for(let i=0;i<w;i++){v[k++]=e(i,w);v[k++]=e(j,h)}k=0;
+  for(let j=0;j<h-1;j++)for(let i=0;i<w-1;i++){const a=j*w+i;x[k++]=a;x[k++]=a+w;x[k++]=a+1;x[k++]=a+1;x[k++]=a+w;x[k++]=a+w+1}
+  const b=[gl.createBuffer(),gl.createBuffer(),x.length];gl.bindBuffer(gl.ARRAY_BUFFER,b[0]);gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b[1]);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,x,gl.STATIC_DRAW);return b})());
+ const tex=(im,exact)=>{const t=gl.createTexture(),q=(k,v)=>gl.texParameteri(gl.TEXTURE_2D,k,v);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,exact?gl.NONE:gl.BROWSER_DEFAULT_WEBGL);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);
+  for(const k of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])q(k,gl.CLAMP_TO_EDGE);q(gl.TEXTURE_MAG_FILTER,exact?gl.NEAREST:gl.LINEAR);const mip=!exact&&!!gl.texStorage2D;q(gl.TEXTURE_MIN_FILTER,exact?gl.NEAREST:mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);if(mip)gl.generateMipmap(gl.TEXTURE_2D);return t};
+ const load=(key,im,z,o)=>{                                          // a photo and its distances onto the graphics chip; the front and the last three floors stay there
+  let g=store.get(key);if(g){store.delete(key);store.set(key,g);return g}g={c:tex(im),z:tex(z,1),w:z.naturalWidth,h:z.naturalHeight,...o};store.set(key,g);
+  for(const[k,v]of store)if(store.size>4&&k!==key&&!v.keep){gl.deleteTexture(v.c);gl.deleteTexture(v.z);store.delete(k)}return g};
+ const lens=c=>{                                                     // the camera c as a matrix: x,y,z, yaw, pitch, tan = half its height of view, ox,oy = shift of the picture on the stage
+  const sy=Math.sin(c.yaw),cy=Math.cos(c.yaw),sp=Math.sin(c.pitch),cp=Math.cos(c.pitch),n=.04,f=9e3,a=(f+n)/(f-n),b=2*f*n/(f-n),F=[sy*cp,sp,-cy*cp],d=v=>-(v[0]*c.x+v[1]*c.y+v[2]*c.z),row=(v,k,o)=>v.map((q,i)=>q*k+F[i]*o);
+  const A=row([cy,0,sy],1/(c.tan*W/H),c.ox||0),B=row([-sy*sp,cp,cy*sp],1/c.tan,c.oy||0),Z=F.map(q=>q*a);return new Float32Array([A[0],B[0],Z[0],F[0],A[1],B[1],Z[1],F[1],A[2],B[2],Z[2],F[2],d(A),d(B),d(Z)-b,d(F)])};
+ const draw=layers=>{                                                // from the back to the front: {g photo, c camera, a opacity, b blur [x,y,amount,light], w window [half width, half height, softness]}
+  const k=Math.min(devicePixelRatio||1,2,Math.sqrt(4.4e6/(W*H))),w=Math.round(W*k),h=Math.round(H*k);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}gl.viewport(0,0,w,h);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
+  for(const l of layers){const g=l.g,b=grid(g.w,g.h,g.rim||.06),a=l.a===undefined?1:l.a,v=l.w,q=l.b||[.5,.5,0,1];if(a<=0)continue;
+   gl.bindBuffer(gl.ARRAY_BUFFER,b[0]);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b[1]);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,g.z);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,g.c);
+   gl.uniformMatrix4fv(U.M,false,lens(l.c));gl.uniform4f(U.K,g.tan*(g.ar||AR),g.tan,g.v0||0,g.v1||1);gl.uniform2f(U.Q,g.q[0],g.q[1]);gl.uniform4f(U.B,...q);gl.uniform4f(U.G,1/g.w,1/g.h,l.deck||0,l.near||9);gl.uniform1f(U.A,l.flat||0);gl.uniform4f(U.S,2/w,2/h,g.rim?.14:.05,l.fade||0);gl.uniform4f(U.W,...(v||[9,9,1]),a);
+   if(l!==layers[0])gl.clear(gl.DEPTH_BUFFER_BIT);if(a<1||v){gl.colorMask(false,false,false,false);gl.depthFunc(gl.LESS);gl.drawElements(gl.TRIANGLES,b[2],gl.UNSIGNED_INT,0);gl.colorMask(true,true,true,true);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND)}   // its distances first, so that a see-through sheet covers itself only once
+   gl.drawElements(gl.TRIANGLES,b[2],gl.UNSIGNED_INT,0);gl.disable(gl.BLEND);gl.depthFunc(gl.LESS)}};
+ return{gl,load,draw,boot}})();
+
+/* ---------- From the lawn to a floor ----------
+   u = how far the camera has flown from the lawn (0) to the chosen floor (1), w = how much of the floor from above shows.
+   S and T = the view of the open floor now and where it is going: a, b = turned to the side and up, k = closer, x, y = moved on the stage. */
+const KEYS=['a','b','k','x','y'],S={a:0,b:0,k:1,x:0,y:0},T={...S},V={a:0,b:0,k:0,x:0,y:0};let lag=.35;
+let front=null,doll=null,old=null,u=0,w=0,goal=null,moves=[],D={x:0,y:0},E={x:0,y:0,vx:0,vy:0,on:0},on=0,then=0,was=0,sway=0,still_=0,heavy=0;
+const smooth=(t,a=0,b=1)=>{t=clamp((t-a)/(b-a),0,1);return t*t*(3-2*t)};
+const flat=()=>{const h=PH*pic.s;return{x:D.x,y:D.y,z:0,yaw:-D.x/50,pitch:-D.y/50,tan:TAN*H/h,ox:(2*pic.x+PW*pic.s)/W-1,oy:1-(2*pic.y+h)/H}};       // exactly the photo as the page shows it, but for a step aside with the mouse
+function flight(u){                                                  // up and over the chosen floor, faster and faster, turning until it is in the middle
+ const c=flat();if(!goal)return c;const[a,b,z,lift=0,dip=0]=goal,X=(2*a-1)*TAN*AR,Y=(1-2*b)*TAN,k=1-.12**u,t=smooth(u,0,.72);
+ return{x:c.x*(1-t)+X*z*k,y:c.y*(1-t)+Y*z*k+lift*k*k,z:-z*k,yaw:mix(c.yaw,Math.atan(X),t),pitch:mix(c.pitch,mix(Math.atan2(Y,Math.hypot(X,1)),dip,smooth(u,.2,.9)),t),tan:mix(c.tan,.55,smooth(u)),ox:c.ox*(1-t),oy:c.oy*(1-t)}}
+const seat=g=>{                                                      // how the open floor sits on the stage: f = its height against the stage's, hx = half its width, oy = its middle
+ const r=W/H,ar=g.ar;let f,m=.5;if(upright()){const top=62,low=H<620?196:232;f=clamp((H-top-low)/H,.4,.66);m=(top+f*H/2)/H}else{const low=H<480;f=1/Math.max(Math.min(1,ar/r)*.965,ar*.95/r,low?.9:.82);if(low)m=.56}return{f,hx:ar*f/r,oy:1-2*m}};
+const over=(g,s,q=seat(g))=>{                                        // the camera on its arc round the middle of the floor
+ const d=g.dc,sa=Math.sin(s.a),ca=Math.cos(s.a),sb=Math.sin(s.b),cb=Math.cos(s.b);return{x:d*sa*cb,y:d*sb,z:d*(ca*cb-1),yaw:-s.a,pitch:-s.b,tan:g.tan/q.f/s.k,ox:s.x,oy:q.oy+s.y}};
+const spot=(g,c,[a,b,z])=>{                                          // where a point of the picture is on the stage, in CSS pixels
+ const sy=Math.sin(c.yaw),cy=Math.cos(c.yaw),sp=Math.sin(c.pitch),cp=Math.cos(c.pitch),x=(2*a-1)*g.tan*g.ar*z-c.x,y=(1-2*b)*g.tan*z-c.y,q=-z-c.z,f=x*sy*cp+y*sp-q*cy*cp;return[(1+(x*cy+q*sy)/(c.tan*W/H*f)+c.ox)/2*W,(1-(-x*sy*sp+y*cp+q*cy*sp)/(c.tan*f)-c.oy)/2*H]};
+const room_=(g,k)=>{const q=seat(g);return[Math.max(0,q.hx*k*.972-1),Math.max(0,upright()?q.f*(k-1):q.f*k*.972-1)]},keep=()=>{const g=doll;if(!g)return;const[x,y]=room_(g,T.k);T.x=clamp(T.x,-x,x);T.y=clamp(T.y,-y,y)};
+const play=(ms,f,end)=>{moves=[{t:0,ms:calm.matches?1:ms,f,end}];wake()};
+const rest=()=>{for(const q of KEYS)V[q]=0;Object.assign(T,{a:0,b:0,k:1,x:0,y:0});sway=0;still_=0};
+
+/* ---------- Drawing ---------- */
+function frame(t){
+ heavy=t-was>180?heavy+1:0;const dt=clamp((t-then)/1000,.001,.05),real=clamp((t-was)/1000,.001,heavy>2?.8:.12);then=was=t;let busy=0;
+ for(const m of moves.slice()){m.t=Math.min(1,m.t+real*1000/m.ms);m.f(m.t);busy=1;if(m.t===1){moves=moves.filter(q=>q!==m);if(m.end)m.end()}}
+ if(doll&&w>0){
+  if(mode==='floor'&&!card&&!still_&&!calm.matches&&!hover()&&(sway+=dt)<26){const a=Math.sin(sway*.42),k=smooth(sway,.8,3)*smooth(26-sway,0,4),m=room_(doll,1)[0];T.a=a*k*.05;T.b=Math.sin(sway*.3)*k*.02;T.x=-a*k*m*.55;busy=1}   // on a touch screen the view sways slowly until the first touch
+  const o=2/lag,x=o*dt,e=1/(1+x+.48*x*x+.235*x*x*x);for(const k of KEYS){if(calm.matches){S[k]=T[k];V[k]=0;continue}const c=S[k]-T[k],q=(V[k]+o*c)*dt;V[k]=(V[k]-o*q)*e;S[k]=T[k]+(c+q)*e;if(Math.abs(S[k]-T[k])>1.5e-4||Math.abs(V[k])>6e-4)busy=1}}
+ paint();if(busy)requestAnimationFrame(frame);else on=0}
+function paint(){
+ const L=[];if(front&&w<1&&!old){const s=smooth(u,.2,1);L.push({g:front,c:flight(u),near:mix(1/16,1,smooth(u,0,.15)),flat:smooth(u,0,.12),deck:smooth(u,.04,.3),b:[goal?goal[0]:.5,goal?(goal[1]-front.v0)/(front.v1-front.v0):.5,moves.length?s*s*.16:0,1]})}
+ const fade=g=>clamp((1-seat(g).hx)*12,0,1);if(old)L.push({g:old.g,c:over(old.g,old.s),fade:fade(old.g)});
+ if(doll&&w>0)L.push({g:doll,c:over(doll,S),a:smooth(w),fade:fade(doll)});
+ if(L.length)GPU.draw(L);if(doll)dots(over(doll,S))}
+function wake(){if(on||mode==='tower'||mode==='film')return;on=1;requestAnimationFrame(t=>{then=was=t-16;frame(t)})}
+
+/* ---------- The front photo shifts a little with the mouse, and the outline on it shifts along ---------- */
+const mine=()=>front&&front.tall===tall;
+const shift=()=>{const g=(FRONT[sel]||{}).s,x=D.x,y=D.y;return g?[1+x*g[0]+y*g[6],x*g[3]+y*g[9],x*g[1]+y*g[7],1+x*g[4]+y*g[10],x*g[2]+y*g[8],x*g[5]+y*g[11]]:[1,0,0,1,0,0]},lines=()=>bands.setAttribute('transform',`matrix(${shift().map(v=>v.toFixed(5))})`);
+function drift(t){const dt=clamp((t-E.t)/1000,.001,.05),o=5;E.t=t;let b=0;if(mode!=='tower'||!mine()){E.on=0;return}
+ for(const k of['x','y']){const v='v'+k,x=o*dt,e=1/(1+x+.48*x*x+.235*x*x*x),c=D[k]-E[k],q=(E[v]+o*c)*dt;E[v]=(E[v]-o*q)*e;D[k]=E[k]+(c+q)*e;if(Math.abs(D[k]-E[k])>4e-4||Math.abs(E[v])>1e-3)b=1}
+ GPU.draw([{g:front,c:flat(),near:1/16}]);lines();tag();if(b)requestAnimationFrame(drift);else E.on=0}
+const sail=()=>{if(!E.on){E.on=1;requestAnimationFrame(t=>{E.t=t-16;drift(t)})}},anchor=()=>{Object.assign(E,{x:0,y:0,vx:0,vy:0});D.x=D.y=0;lines()};
+
+/* ---------- What the page asks for ---------- */
+const lawn=()=>{const k=tall?'front-tall':'front';return Promise.all([gold.complete&&gold.naturalWidth?gold:new Promise((ok,no)=>{gold.addEventListener('load',()=>ok(gold),{once:true});gold.addEventListener('error',no,{once:true})}),pull(k+'-d.webp')]).then(([a,z])=>front=GPU.load(k,a,z,{tan:TAN,keep:1,rim:1,tall,...DEEP[k]}))};
+const open_=i=>{const d=DOLL[i];return Promise.all([pull(d.k+'.webp'),pull(d.k+'-d.webp')]).then(([a,z])=>GPU.load(d.k,a,z,{tan:d.tan,ar:d.ar,q:d.q,dc:d.dc,rim:.5}))};
+if(GPU){
+ cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',()=>{GPU.boot();front=null;const i=fl;if(mode==='floor')open_(i).then(g=>{doll=g;wake()});lawn().catch(()=>{})});
+ D3={
+  ready:()=>lawn(),shift,lines,
+  enter(i,from,done){                                                // up from the lawn and over the floor, while the storeys above fade away
+   goal=[...FRONT[i].t];if(i>0&&i<7){goal[3]=2.2;goal[4]=-.12}old=null;return Promise.all([open_(i),from==='tower'?lawn().catch(()=>front=null):0]).then(([g])=>()=>{
+    doll=g;u=w=0;rest();Object.assign(S,T,calm.matches?{}:{b:-.09,k:.8});lag=.5;if(from!=='tower'||!front){w=1;u=1;wake();return later(done,60)}
+    paint();play(1450,t=>{u=clamp(t/.8,0,1)**1.35*.84;w=clamp((t-.34)/.36,0,1)},()=>{u=w=1;lag=.35;done()})})},
+  swap(i,up,done){return open_(i).then(g=>()=>{old=doll&&w===1?{g:doll,s:{...S}}:null;doll=g;w=0;rest();Object.assign(S,T,calm.matches?{}:{k:up?.93:1.06,b:up?-.06:.03});lag=.42;play(620,t=>w=t,()=>{old=null;w=1;lag=.35;done()})})},
+  leave(done){                                                       // back out, down to the lawn
+   const w0=w,u0=.84;goal=[...FRONT[sel].t];if(sel>0&&sel<7){goal[3]=2.2;goal[4]=-.12}old=null;return lawn().then(()=>()=>{anchor();Object.assign(T,{a:0,b:-.12,k:.84,x:0,y:0});lag=.5;play(1350,t=>{w=w0*(1-clamp(t/.45,0,1));u=u0*(1-clamp((t-.12)/.88,0,1))**1.9},()=>{u=w=0;paint();done()})})},
+  size(){if(mode==='tower'){if(mine()&&stage.classList.contains('live'))sail();else{stage.classList.remove('live');anchor();if(front)lawn().catch(()=>{})}}
+   if(mode==='floor'||mode==='fly'){keep();S.x=T.x;S.y=T.y;on?0:wake()}},
+  touch(){still_=1},wake};
+
+ /* ---------- Moving the open floor ---------- */
+ const P=new Map,mid=()=>{const v=[...P.values()];return[v.reduce((s,p)=>s+p[0],0)/v.length,v.reduce((s,p)=>s+p[1],0)/v.length]},wide_=()=>{const[a,b]=[...P.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])||1};
+ const lean=()=>{const[x,y]=room_(doll,T.k);T.a=clamp(-(x?T.x/Math.max(x,.4):0)*.075,-.09,.09);T.b=clamp((y?T.y/Math.max(y,.4):0)*.03,-.04,.04)};      // moving the picture also turns it a little
+ const zoom=(q,px,py)=>{const k=clamp(T.k*q,1,2.8),r=k/T.k,s=seat(doll),X=px/W*2-1,Y=1-py/H*2-s.oy;T.x=X-(X-T.x)*r;T.y=Y-(Y-T.y)*r;T.k=k;keep();lean();still_=1;lag=.16;wake()};
+ const slide=(dx,dy)=>{const[x,y]=room_(doll,T.k);still_=1;if(x>.08||y>.08){T.x+=2*dx/W;T.y-=2*dy/H;keep();lean()}else{T.a=clamp(T.a-dx/W*.35,-.1,.1);T.b=clamp(T.b+dy/H*.2,-.05,.05)}wake()};
+ stage.addEventListener('pointermove',e=>{if(!mouse(e)||P.size)return;const b=stage.getBoundingClientRect(),x=(e.clientX-b.left)/W*2-1,y=(e.clientY-b.top)/H*2-1;if(mode==='tower'&&mine()&&!calm.matches){E.x=x*.7;E.y=-y*.3;stage.classList.add('live');return sail()}
+  if(mode!=='floor'||card||calm.matches||!doll||e.target.closest('.dot,#top'))return;if(T.k===1&&room_(doll,1)[0]<.08){T.a=x*.055;T.b=-y*.028;still_=1;if(lag<.3)lag=.3;wake()}});
+ cv.addEventListener('pointerdown',e=>{if(mode!=='floor'||!doll)return;try{cv.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,[e.clientX,e.clientY]);still_=1;lag=.13;peek(-1)});
+ cv.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o||!doll)return;const m0=mid(),d0=P.size>1?wide_():0;P.set(e.pointerId,[e.clientX,e.clientY]);const m=mid();if(P.size>1){const b=stage.getBoundingClientRect();zoom(wide_()/d0,m[0]-b.left,m[1]-b.top)}slide(m[0]-m0[0],m[1]-m0[1])});
+ for(const k of['pointerup','pointercancel'])cv.addEventListener(k,e=>{P.delete(e.pointerId);lag=.34});
+ cv.addEventListener('wheel',e=>{if(mode!=='floor'||!doll)return;e.preventDefault();const b=stage.getBoundingClientRect();zoom(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0012)),e.clientX-b.left,e.clientY-b.top)},{passive:false});
+ cv.addEventListener('keydown',e=>{if(mode!=='floor'||!doll)return;const d={ArrowRight:[-70,0],ArrowLeft:[70,0],ArrowUp:[0,50],ArrowDown:[0,-50]}[e.key];if(d){e.preventDefault();slide(...d)}if('+=-_'.includes(e.key))zoom(/[+=]/.test(e.key)?1.2:.83,W/2,H*(1-seat(doll).oy)/2)})}
+/* ---------- Inside a room: a half-turn picture, seen through the card's window ----------
+   The picture lies on a half cylinder round the buyer. yaw = the way they look, -90 to 90 degrees; 0 is straight ahead. */
+const Look=(()=>{
+ const c=$('#look'),win=$('#win'),VM=.589,HALF=Math.PI/2,o={alpha:false,antialias:false};let gl=null,U,a=null,b=null,f=1,on=0,then=0,tex=new Map,size=[1,1];
+ let yaw=0,to=0,vel=0,pit=0,pto=0,tan=.5,held=0,idle=0,home=0,src='';
+ const boot=()=>{gl=c.getContext('webgl2',o)||c.getContext('webgl',o);if(!gl||new URLSearchParams(location.search).has('plain'))return gl=null;tex=new Map;
+  const sh=(k,s)=>{const x=gl.createShader(k);gl.shaderSource(x,s);gl.compileShader(x);return x},P=gl.createProgram();
+  gl.attachShader(P,sh(gl.VERTEX_SHADER,'attribute vec2 p;varying vec2 q;void main(){q=p;gl_Position=vec4(p,0.,1.);}'));
+  gl.attachShader(P,sh(gl.FRAGMENT_SHADER,`precision highp float;uniform sampler2D A,B;uniform vec4 V;uniform float F;varying vec2 q;
+void main(){float x=q.x*V.z*V.w,y=q.y*V.z,k=x*x/2.1025,c0=(sqrt(max(k*k*.2025-(k+1.)*(k*.2025-1.),0.))-k*.45)/(k+1.),s=1.45/(.45+c0);   // between a flat and a round picture (Panini), so that nothing looks stretched at the sides
+ vec2 p=vec2((atan(x,s*c0)+V.x)/3.14159265+.5,.5-(y/s+V.y)/${(2*VM).toFixed(3)});
+ vec3 c=texture2D(B,p).rgb;if(F<1.)c=mix(texture2D(A,p).rgb,c,F);gl_FragColor=vec4(c,1.);}`));
+  gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))return gl=null;gl.useProgram(P);U={};for(const k of'ABVF')U[k]=gl.getUniformLocation(P,k);gl.uniform1i(U.A,0);gl.uniform1i(U.B,1);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const i=gl.getAttribLocation(P,'p');gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,2,gl.FLOAT,false,0,0);return gl};
+ const texture=(k,im)=>{let t=tex.get(k);if(t){tex.delete(k);tex.set(k,t);return t}t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);for(const w of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,w,gl.CLAMP_TO_EDGE);const m=!!gl.texStorage2D;if(m)gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,m?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);tex.set(k,t);
+  for(const[q,v]of tex)if(tex.size>4&&v!==a&&v!==t){gl.deleteTexture(v);tex.delete(q)}return t};
+ const bend=x=>{const k=x*x/2.1025,c=(Math.sqrt(k*k*.2025-(k+1)*(k*.2025-1))-k*.45)/(k+1);return Math.atan2(x,1.45/(.45+c)*c)},half=()=>bend(tan*size[0]/size[1]),far=()=>Math.max(0,HALF-half()-.004);                       // half the angle in the window, and how far it can turn
+ const fit=()=>{size=[win.clientWidth||1,win.clientHeight||1];tan=Math.min(VM*.94,.813*size[1]/size[0]);to=clamp(to,-far(),far());yaw=clamp(yaw,-far(),far())};
+ const dial=()=>{const d=yaw*180/Math.PI,h=half()*180/Math.PI;set($('#deg'),Math.round(d+90)+'°');const p=(r,q)=>{q=(q-90)*Math.PI/180;return(32+r*Math.cos(q)).toFixed(1)+' '+(32+r*Math.sin(q)).toFixed(1)};$('#beam').setAttribute('d',`M32 32L${p(27,d-h)}A27 27 0 0 1 ${p(27,d+h)}Z`);$('#rim').setAttribute('d',`M${p(27,d-h)}A27 27 0 0 1 ${p(27,d+h)}`)};
+ function draw(){dial();
+  if(!gl){const k=size[1]*VM/tan,wide=k*8/3;win.style.backgroundSize=`${wide}px ${k}px`;win.style.backgroundPosition=`${-(wide-size[0])*(yaw/ (2*Math.max(far(),.01))+.5)}px ${-(k-size[1])/2}px`;return}
+  const k=Math.min(devicePixelRatio||1,2),w=Math.round(size[0]*k),h=Math.round(size[1]*k);if(c.width!==w||c.height!==h){c.width=w;c.height=h}gl.viewport(0,0,w,h);if(!b)return;
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,a||b);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,b);gl.uniform4f(U.V,yaw,pit,tan,size[0]/size[1]);gl.uniform1f(U.F,f);gl.drawArrays(gl.TRIANGLES,0,3)}
+ function step(t){const dt=clamp((t-then)/1000,.001,.05);then=t;let busy=0;
+  if(f<1){f=Math.min(1,f+dt/.45);busy=1;if(f===1)a=null}
+  if(!held&&Math.abs(vel)>.02){to=clamp(to+vel*dt,-far(),far());vel*=Math.exp(-dt*3.2);busy=1}
+  if(!held&&!known.room&&!calm.matches&&(idle+=dt)<18){to=clamp(home+Math.sin(idle*.45)*Math.min(.3,far()*.5)*Math.min(1,idle/2),-far(),far());busy=1}          // turns slowly by itself until the first drag
+  const e=calm.matches?1:1-Math.exp(-dt*(held?26:7)),dy=to-yaw,dp=pto-pit;yaw+=dy*e;pit+=dp*e;if(Math.abs(dy)>2e-4||Math.abs(dp)>2e-4)busy=1;
+  draw();if(busy&&card)requestAnimationFrame(step);else on=0}
+ const wake=()=>{if(!on&&card){on=1;requestAnimationFrame(t=>{then=t-16;step(t)})}};
+ const turn_=(dx,dy)=>{const k=2*tan/size[1];to=clamp(to-dx*k,-far(),far());pto=clamp(pto+dy*k,-(VM-tan),VM-tan);wake()};
+ let px=null,last=0;
+ win.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;px=[e.clientX,e.clientY];held=1;vel=0;known.room=1;$('#tip').hidden=true;last=performance.now();try{win.setPointerCapture(e.pointerId)}catch(_){}});
+ win.addEventListener('pointermove',e=>{if(!px)return;const dx=e.clientX-px[0],dy=e.clientY-px[1],n=performance.now(),d=Math.max(8,n-last);last=n;px=[e.clientX,e.clientY];vel=mix(vel,-dx*2*tan/size[1]/d*1000,.5);turn_(dx,dy)});
+ for(const k of['pointerup','pointercancel'])win.addEventListener(k,()=>{if(!px)return;px=null;held=0;if(performance.now()-last>90||calm.matches)vel=0;vel=clamp(vel,-3,3);pto=0;wake()});
+ win.addEventListener('wheel',e=>{e.preventDefault();known.room=1;$('#tip').hidden=true;turn_(-(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*.8,0)},{passive:false});
+ c.addEventListener('keydown',e=>{const d={ArrowRight:-90,ArrowLeft:90}[e.key];if(!d)return;e.preventDefault();known.room=1;vel=0;$('#tip').hidden=true;turn_(d,0)});
+ c.addEventListener('webglcontextlost',e=>{e.preventDefault();b=a=null});c.addEventListener('webglcontextrestored',()=>{if(boot()&&src)Look.show(src,home,1)});
+ return{
+  start(){if(gl===null&&!Look.tried){Look.tried=1;boot()}},size(){if(!card)return;fit();draw()},
+  show(k,h,now){                                                     // k = the picture's file, h = where to look first
+   src=k;const n=k;if(now){fit();yaw=clamp((h||0)-(calm.matches?0:.22),-far(),far());dial()}return pull(k+'.webp').then(im=>{if(src!==n)return;home=clamp(h||0,-2,2);if(gl){const t=texture(k,im);a=now?null:b;b=t;f=a&&!calm.matches?0:1}else win.style.backgroundImage=`url(${k}.webp)`;fit();home=clamp(home,-far(),far());to=home;vel=pto=0;idle=0;yaw=calm.matches?home:clamp(home-.22,-far(),far());pit=0;win.classList.add('on');draw();wake()})},
+  clear(){src='';a=b=null;f=1;win.classList.remove('on')}}})();
+
+/* ---------- Start: play the film, unless the address already names a floor ---------- */
+const named=()=>{const h=location.hash.slice(1).toLowerCase(),L=LV.find(L=>slug(L)===h);return L?L.i:-1},measure=()=>{const b=stage.getBoundingClientRect();if(b.width&&b.height){W=b.width;H=b.height}};
+stage.addEventListener('scroll',()=>stage.scrollTo(0,0));                 // nothing on the stage may push it aside
+new ResizeObserver(()=>{measure();lay();foot();if(D3)D3.size();else if(mode==='floor')flatly();Look.size()}).observe(stage);
+if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>tag());   // the label is wider once its typeface has arrived
+addEventListener('hashchange',()=>{const i=named();if(i!==fl)i<0?leave():visit(i)});
+function start(d){
+ measure();const f=Number.isInteger(d.fl)&&d.fl>=0?clamp(d.fl,0,LV.length-1):named();select(f>=0?f:4);
+ if(f>=0){known.tower=1;go('tower');lay();visit(f,d.card&&DOLL[f].rooms[d.rm|0]?d.rm|0:-1)}
+ else if(calm.matches||d.mode&&d.mode!=='film'){go('tower');lay()}
+ else{go('film');lay();run();setTimeout(()=>{if(mode==='film'&&!ready)done()},7000)}}   // a slow connection goes straight to the photo
+start({});
+}</script>
+</body>
+</html>
